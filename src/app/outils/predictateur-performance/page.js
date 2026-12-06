@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 import Link from 'next/link';
 import HomeFAQ from '@/components/HomeFAQ';
 import { ChevronLeft, Info, ShoppingBag } from 'lucide-react';
@@ -14,21 +15,19 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/predictateur-performance');
-    const displayTitle = article.title || 'Prédicteur de Course : Formule de Riegel (10km, Semi, Marathon)';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || "Prédisez vos chronos sur 10 km, semi-marathon et marathon grâce à la formule de Riegel. Estimation fiable du temps de passage et calcul des allures cibles.";
+    const title = formatTitle(article.seo_title || article.title || "Prédicteur de Course : Formule de Riegel (10k, Marathon)");
+    const description = formatDescription(article.meta_desc || article.intro, "Prédisez vos temps sur 10 km, semi-marathon et marathon grâce à la formule scientifique de Pete Riegel et planifiez vos allures de course.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: { canonical: 'https://www.na-coaching.com/outils/predictateur-performance/' },
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/predictateur-performance/',
+            image: article.image,
+        }),
     };
 }
 
@@ -138,7 +137,7 @@ export default async function RacePredictorPage() {
                     <div className="mt-12 border-t border-zinc-200 pt-12 text-left flex flex-col items-center">
                         <div className="flex items-center gap-2 mb-8">
                             <Info size={16} className="text-[#FF6B00]" />
-                            <h4 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h4>
+                            <h2 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h2>
                         </div>
 
                         <div className="max-w-md w-full mx-auto">

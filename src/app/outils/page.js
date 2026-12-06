@@ -1,14 +1,20 @@
 import { supabase } from '@/lib/supabaseClient';
 import OutilsView from '@/components/OutilsView';
+import { formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
 
+const outilsTitle = formatTitle('Outils & Calculateurs Sportifs Gratuits');
+const outilsDesc = formatDescription('Accédez à nos 12 outils scientifiques gratuits : Calculateur 1RM, Besoins Caloriques, VMA, Zones Cardiaques, RPE, ACWR et plus encore.');
+
 export const metadata = {
-    title: 'Outils & Calculateurs Sportifs Gratuits | NA Coaching',
-    description: 'Accédez à nos outils gratuits pour optimiser votre entraînement : Calculateur 1RM, Besoins Caloriques, VMA, Zones Cardiaques et plus encore.',
-    alternates: {
-        canonical: 'https://www.na-coaching.com/outils/',
-    },
+    title: outilsTitle,
+    description: outilsDesc,
+    ...buildSocialMetadata({
+        title: outilsTitle,
+        description: outilsDesc,
+        pathname: '/outils/',
+    }),
 };
 
 export default async function OutilsPage() {

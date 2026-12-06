@@ -77,7 +77,7 @@ export default function ProductClientView({ initialProduct, initialReviews, site
                             <ProductGallery images={productImages} title={product.title} />
 
                             <div className="bg-white p-8 rounded-lg border border-zinc-200 shadow-sm">
-                                <h3 className="text-sm font-black uppercase text-zinc-600 mb-4 tracking-widest">{getContent('product_page_features_title', 'Ce que tu vas obtenir')}</h3>
+                                <p className="text-sm font-black uppercase text-zinc-600 mb-4 tracking-widest">{getContent('product_page_features_title', 'Ce que tu vas obtenir')}</p>
                                 <ul className="space-y-4">
                                     {product.features?.map((f, i) => (
                                         <li key={i} className="flex items-start gap-3 text-sm font-bold">
@@ -262,9 +262,9 @@ export default function ProductClientView({ initialProduct, initialReviews, site
                                     <Link href={`/blog/${article.slug || article.id}`} key={article.id} className="group block">
                                         <div className="bg-white rounded-lg p-6 border border-zinc-200 hover:border-[#FF6B00] hover:shadow-md transition-all h-full flex flex-col">
                                             <div className="text-[#FF6B00] text-xs font-black uppercase tracking-widest mb-2">{article.category}</div>
-                                            <h4 className="text-lg font-bold uppercase leading-snug mb-3 text-black group-hover:text-[#FF6B00] transition line-clamp-2">
+                                            <h3 className="text-lg font-bold uppercase leading-snug mb-3 text-black group-hover:text-[#FF6B00] transition line-clamp-2">
                                                 {article.title}
-                                            </h4>
+                                            </h3>
                                             <div className="mt-auto text-xs font-bold text-zinc-600 group-hover:text-black transition">Lire l'article dans le Labo →</div>
                                         </div>
                                     </Link>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import AnimWrapper from '@/components/AnimWrapper';
 import { supabase } from '@/lib/supabaseClient';
 import { Award, BookOpen, Activity, HeartPulse, Star, ChevronRight, Dumbbell, Target, Zap, Shield } from 'lucide-react';
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata, resolveOgImage } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,16 +10,22 @@ export async function generateMetadata() {
     const { data: content } = await supabase.from('site_content').select('*');
     const get = (key, fallback) => content?.find(c => c.key === key)?.value || fallback;
 
+    const title = formatTitle(`${get('coach_name', 'Nolwen Albanesi')} — Coach Sportif Master EOPS`);
+    const description = formatDescription(
+        get('coach_meta_desc', ''),
+        'Coach sportif certifié Master EOPS, spécialiste en musculation, course à pied, préparation physique hybride et réathlétisation.'
+    );
+
     return {
-        title: `${get('coach_name', 'Nolwen Albanesi')} - Coach Sportif | NA Coaching`,
-        description: get('coach_meta_desc', 'Coach sportif certifié Master EOPS, spécialiste en musculation, course à pied, préparation physique hybride et réathlétisation.'),
-        openGraph: {
-            title: `${get('coach_name', 'Nolwen Albanesi')} - Coach Sportif | NA Coaching`,
-            description: get('coach_meta_desc', 'Coach sportif Expert Master EOPS.'),
-            url: 'https://www.na-coaching.com/coach',
+        title,
+        description,
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/coach/',
+            image: get('coach_image', ''),
             type: 'profile',
-        },
-        alternates: { canonical: 'https://www.na-coaching.com/coach/' },
+        }),
     };
 }
 
@@ -66,14 +73,15 @@ export default async function CoachPage() {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name,
-        jobTitle: 'Coach Sportif Expert',
-        description: get('coach_meta_desc', 'Coach sportif certifié Master EOPS.'),
-        url: 'https://www.na-coaching.com/coach',
-        image: coachImage || 'https://www.na-coaching.com/logo.png',
-        sameAs: ['https://www.instagram.com/na_coaching_'],
+        jobTitle: 'Coach Sportif Expert — Master EOPS',
+        description: formatDescription(get('coach_meta_desc', ''), 'Coach sportif certifié Master EOPS.'),
+        url: `${SITE_URL}/coach/`,
+        image: resolveOgImage(coachImage),
+        email: 'contact.nacoaching@gmail.com',
+        sameAs: ['https://www.instagram.com/na_coaching_/'],
         knowsAbout: ['Musculation', 'Course à pied', 'Préparation physique hybride', 'Réathlétisation', 'Physiologie du sport', 'Biomécanique'],
         alumniOf: { '@type': 'EducationalOrganization', name: 'Master EOPS — Entraînement et Optimisation de la Performance Sportive' },
-        worksFor: { '@type': 'LocalBusiness', name: 'NA Coaching', url: 'https://www.na-coaching.com' },
+        worksFor: { '@type': 'Organization', name: 'NA Coaching', url: `${SITE_URL}/` },
     };
 
     return (

@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 import Link from 'next/link';
 import HomeFAQ from '@/components/HomeFAQ';
 import { ChevronLeft, ShoppingBag, Info } from 'lucide-react';
@@ -14,21 +15,19 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/test-demi-cooper');
-    const displayTitle = article.title || 'Test Demi-Cooper : Calcule ta VMA en 6 min (Tableau Gratuit)';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || "Calculez votre VMA et VO2max avec le test Demi-Cooper (6 min). Barème officiel de performance, tableau d'allures et protocole complet par un coach EOPS.";
+    const title = formatTitle(article.seo_title || article.title || "Test Demi-Cooper (6 min) : Calculateur VMA & VO2max");
+    const description = formatDescription(article.meta_desc || article.intro, "Calculez votre VMA et VO2max avec le test Demi-Cooper (6 min). Barème officiel de performance, tableau d’allures et protocole Master EOPS.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: article.title || 'Test Demi-Cooper : Calcule ta VMA en 6 min (Tableau Gratuit)',
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: { canonical: 'https://www.na-coaching.com/outils/test-demi-cooper/' },
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/test-demi-cooper/',
+            image: article.image,
+        }),
     };
 }
 
@@ -100,40 +99,9 @@ export default async function DemiCooperPage() {
         }
     };
 
-    const howToJsonLd = {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "Comment réaliser le test Demi-Cooper (6 minutes) pour calculer sa VMA",
-        "description": "Protocole officiel en 3 étapes pour mesurer sa Vitesse Maximale Aérobie (VMA) et estimer son VO2max avec le test Demi-Cooper.",
-        "totalTime": "PT30M",
-        "estimatedCost": {
-            "@type": "MonetaryAmount",
-            "currency": "EUR",
-            "value": "0"
-        },
-        "step": [
-            {
-                "@type": "HowToStep",
-                "name": "Échauffement progressif (15 minutes)",
-                "text": "Effectuez 10 minutes de footing léger à allure d'endurance fondamentale, suivi de 3 à 5 minutes de gammes athlétiques (montées de genoux, talons-fesses) et 2 à 3 accélérations progressives sur 50 mètres pour préparer le système cardiovasculaire."
-            },
-            {
-                "@type": "HowToStep",
-                "name": "Course à allure maximale continue pendant 6 minutes",
-                "text": "Sur une piste d'athlétisme étalonnée (400 m) ou un parcours plat mesuré au GPS, partez à une allure rapide mais régulière et parcourez la plus grande distance possible pendant exactement 6 minutes."
-            },
-            {
-                "@type": "HowToStep",
-                "name": "Mesure de la distance et calcul de la VMA",
-                "text": "Relevez la distance totale parcourue en mètres à la 6ème minute. Divisez cette distance par 100 pour obtenir votre VMA en km/h (ex : 1500 mètres en 6 min = 15 km/h de VMA). Entrez ce résultat dans notre calculateur pour obtenir vos allures d'entraînement personnalisées."
-            }
-        ]
-    };
-
     return (
         <div className="min-h-screen bg-zinc-50 pt-32 pb-20">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
             <div className="max-w-7xl mx-auto px-6">
@@ -171,7 +139,7 @@ export default async function DemiCooperPage() {
                     <div className="mt-12 border-t border-zinc-200 pt-12 text-left flex flex-col items-center">
                         <div className="flex items-center gap-2 mb-8">
                             <Info size={16} className="text-[#FF6B00]" />
-                            <h4 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h4>
+                            <h2 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h2>
                         </div>
 
                         <div className="max-w-md w-full mx-auto">

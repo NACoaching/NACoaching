@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 import Link from 'next/link';
 import HomeFAQ from '@/components/HomeFAQ';
 import { ChevronLeft, ShoppingBag, Info } from 'lucide-react';
@@ -14,21 +15,19 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/rpe-1rm');
-    const displayTitle = article.title || 'Tableau RPE Musculation & Convertisseur RIR (Échelle 1 à 10)';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || "Tableau RPE complet et convertisseur RIR en pourcentage du 1RM. Estimez vos charges d'entraînement et autorégulez vos séances sans échec musculaire.";
+    const title = formatTitle(article.seo_title || article.title || "Tableau RPE Musculation & Convertisseur RIR / % 1RM");
+    const description = formatDescription(article.meta_desc || article.intro, "Convertissez votre RPE et RIR en pourcentage de 1RM grâce à notre tableau scientifique pour autoréguler vos charges en musculation.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: { canonical: 'https://www.na-coaching.com/outils/rpe-1rm/' },
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/rpe-1rm/',
+            image: article.image,
+        }),
     };
 }
 
@@ -149,7 +148,7 @@ export default async function RPEPage() {
                     <div className="mt-12 border-t border-zinc-200 pt-12 text-left flex flex-col items-center">
                         <div className="flex items-center gap-2 mb-8">
                             <Info size={16} className="text-[#FF6B00]" />
-                            <h4 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h4>
+                            <h2 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h2>
                         </div>
 
                         <div className="max-w-md w-full mx-auto">

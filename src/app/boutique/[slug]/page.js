@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabaseClient';
 import { notFound } from 'next/navigation';
 import ProductClientView from '@/components/ProductClientView';
 import Breadcrumb from '@/components/Breadcrumb';
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata, resolveOgImage } from '@/lib/seo';
 
 export const revalidate = 3600;
 
@@ -32,20 +33,18 @@ export async function generateMetadata({ params }) {
         });
     }
 
-    const finalTitle = overrides.title || `${product.title} - NA Coaching`;
-    const finalDesc = overrides.description || product.description;
+    const finalTitle = formatTitle(overrides.title || product.title);
+    const finalDesc = formatDescription(overrides.description || product.description, `Programme d'entraînement ${product.title} conçu par Nolwen Albanesi, coach sportif Master EOPS.`);
 
     return {
         title: finalTitle,
         description: finalDesc,
-        openGraph: {
+        ...buildSocialMetadata({
             title: finalTitle,
             description: finalDesc,
-            images: firstImage ? [firstImage] : [],
-        },
-        alternates: {
-            canonical: `https://www.na-coaching.com/boutique/${product.slug || product.id}/`,
-        }
+            pathname: `/boutique/${product.slug || product.id}/`,
+            image: firstImage,
+        }),
     }
 }
 
@@ -75,8 +74,9 @@ export default async function ProductPage({ params }) {
     // Fetch related articles (Labo)
     const { data: relatedArticlesData } = await supabase
         .from('articles')
-        .select('id, title, category')
+        .select('id, slug, title, category')
         .eq('is_published', true)
+        .neq('category', 'Outils')
         .order('created_at', { ascending: false })
         .limit(3);
 
@@ -94,7 +94,7 @@ export default async function ProductPage({ params }) {
         '@type': 'Product',
         name: product.title,
         description: product.description,
-        image: firstImage ? [firstImage] : [],
+        image: [resolveOgImage(firstImage)],
         sku: product.slug || `PPL-${product.id}`,
         brand: {
             '@type': 'Brand',

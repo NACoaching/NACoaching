@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import AnimWrapper from '@/components/AnimWrapper';
 import { notFound } from 'next/navigation';
 import { extractFirstImageFromContent } from '@/lib/contentProcessor';
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
 
 export const revalidate = 10;
 
@@ -26,17 +27,17 @@ export async function generateMetadata({ params }) {
         notFound();
     }
 
+    const title = formatTitle(`${category} — Le Labo`);
+    const description = formatDescription(`Articles scientifiques NA Coaching : ${category}. Analyses et protocoles d'entraînement par un coach Master EOPS.`);
+
     return {
-        title: `${category} - Le Labo NA Coaching`,
-        description: `Tous les articles scientifiques de NA Coaching sur la thématique "${category}". Découvrez les conseils d'expert d'un Master EOPS.`,
-        openGraph: {
-            title: `${category} - Le Labo NA Coaching`,
-            description: `Tous les articles NA Coaching sur : ${category}.`,
-            type: 'website',
-        },
-        alternates: {
-            canonical: `https://www.na-coaching.com/labo/${encodeURIComponent(category)}/`,
-        },
+        title,
+        description,
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: `/labo/${encodeURIComponent(category)}/`,
+        }),
     };
 }
 
@@ -68,14 +69,14 @@ export default async function LaboCategoryPage({ params }) {
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: `${category} - Le Labo NA Coaching`,
+        name: `${category} — Le Labo NA Coaching`,
         description: `Articles scientifiques sur la thématique ${category} par NA Coaching.`,
-        url: `https://www.na-coaching.com/labo/${encodeURIComponent(category)}`,
+        url: `${SITE_URL}/labo/${encodeURIComponent(category)}/`,
         hasPart: articlesList.map(article => ({
             '@type': 'Article',
             headline: article.title,
-            url: `https://www.na-coaching.com/blog/${article.slug || article.id}`,
-            image: article.image,
+            url: `${SITE_URL}/blog/${article.slug || article.id}/`,
+            image: article.image || `${SITE_URL}/og-default.jpg`,
         })),
     };
 

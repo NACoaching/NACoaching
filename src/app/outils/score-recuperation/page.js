@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 import RecoveryScore from "@/components/tools/RecoveryScore";
 import HomeFAQ from '@/components/HomeFAQ';
 import AnimWrapper from "@/components/AnimWrapper";
@@ -15,21 +16,20 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/score-recuperation');
-    const displayTitle = article.title || 'Score de Récupération';
-    const seoTitle = article.seo_title || displayTitle;
+    const title = formatTitle(article.seo_title || article.title || "Score de Récupération & Readiness Sportive");
+    const description = formatDescription(article.meta_desc || article.intro, "Évaluez votre état de forme quotidien (sommeil, fatigue, courbatures, stress) pour adapter intelligemment l’intensité de votre séance.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: article.meta_desc || article.intro || 'Évaluez votre état de forme quotidien (sommeil, stress, fatigue) pour savoir si vous devez pousser ou récupérer. Outil gratuit.',
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: article.meta_desc || article.intro || 'Calculez votre readiness pour optimiser vos entraînements.',
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: { canonical: 'https://www.na-coaching.com/outils/score-recuperation/' },
-    }
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/score-recuperation/',
+            image: article.image,
+        }),
+    };
 }
 
 const jsonLd = {
@@ -137,7 +137,7 @@ export default async function RecoveryScorePage() {
                         <div className="mt-12 border-t border-zinc-200 pt-12 flex flex-col items-center">
                             <div className="flex items-center gap-2 mb-8">
                                 <Info size={16} className="text-[#FF6B00]" />
-                                <h4 className="text-sm font-bold text-zinc-500">Expertise Matériel</h4>
+                                <h2 className="text-sm font-bold text-zinc-500">Expertise Matériel</h2>
                             </div>
 
                             <div className="max-w-md w-full mx-auto">

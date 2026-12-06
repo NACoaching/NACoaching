@@ -188,9 +188,9 @@ export default function OutilsView({ tools, siteContent = {} }) {
                                             <Icon size={28} strokeWidth={1.5} />
                                         </div>
 
-                                        <h3 className="text-2xl font-black uppercase mb-3 text-zinc-900 group-hover:text-[#FF6B00] transition-colors">
+                                        <h2 className="text-2xl font-black uppercase mb-3 text-zinc-900 group-hover:text-[#FF6B00] transition-colors">
                                             {titleOverrides[tool.cta] || tool.title}
-                                        </h3>
+                                        </h2>
 
                                         {tool.subcategory && (
                                             <div className="text-[#FF6B00] text-xs font-black uppercase mb-4 tracking-widest">{tool.subcategory}</div>

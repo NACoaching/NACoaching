@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 
 import VmaVo2Converter from "@/components/tools/VmaVo2Converter";
 import AnimWrapper from "@/components/AnimWrapper";
@@ -16,24 +17,20 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/vma-vo2');
-    const displayTitle = article.title || 'Convertisseur VMA / VO2max';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || 'Estimez votre VMA et VO2max.';
+    const title = formatTitle(article.seo_title || article.title || "Convertisseur VMA / VO2max & Tableau d’Allures");
+    const description = formatDescription(article.meta_desc || article.intro, "Estimez gratuitement votre VMA et votre VO2max et obtenez toutes vos allures d’entraînement en course à pied selon la science du sport.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: {
-            canonical: 'https://www.na-coaching.com/outils/vma-vo2/',
-        }
-    }
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/vma-vo2/',
+            image: article.image,
+        }),
+    };
 }
 
 const softwareJsonLd = {
@@ -147,7 +144,7 @@ export default async function VmaVo2ConverterPage() {
                             <div className="flex items-center gap-2 mb-8">
                                 <span className="flex items-center gap-2">
                                     <Info size={16} className="text-[#FF6B00]" />
-                                    <h4 className="text-sm font-bold tracking-wider text-zinc-500 font-bold">Expertise Matériel</h4>
+                                    <h2 className="text-sm font-bold tracking-wider text-zinc-500 font-bold">Expertise Matériel</h2>
                                 </span>
                             </div>
 

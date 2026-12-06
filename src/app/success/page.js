@@ -28,7 +28,7 @@ function SuccessContent() {
                                 <Mail size={24} />
                             </div>
                             <div>
-                                <h3 className="font-bold text-sm uppercase mb-1 text-zinc-900">Vérifiez vos emails (et spams !)</h3>
+                                <h2 className="font-bold text-sm uppercase mb-1 text-zinc-900">Vérifiez vos emails (et spams !)</h2>
                                 <p className="text-xs text-zinc-700 font-medium">
                                     Nous vous avons envoyé un lien de téléchargement sécurisé. <br />
                                     <strong>Attention : ce lien n'est valable que 7 jours.</strong><br />

@@ -48,6 +48,16 @@ const nextConfig = {
         destination: 'https://www.na-coaching.com/:path*',
         permanent: true,
       },
+      {
+        source: '/images/blog/:name.png',
+        destination: '/images/blog/:name.webp',
+        permanent: true,
+      },
+      {
+        source: '/images/tools/:name.png',
+        destination: '/images/tools/:name.webp',
+        permanent: true,
+      },
     ];
   },
 };

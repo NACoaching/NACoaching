@@ -1,5 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 
+const STATIC_TOOL_PATHS = [
+  '/outils/calculateur-1rm/',
+  '/outils/besoins-caloriques/',
+  '/outils/convertisseur-vitesse/',
+  '/outils/vma-vo2/',
+  '/outils/frequence-cardiaque/',
+  '/outils/acwr/',
+  '/outils/score-recuperation/',
+  '/outils/macros-avancees/',
+  '/outils/rpe-1rm/',
+  '/outils/volume-effectif/',
+  '/outils/test-demi-cooper/',
+  '/outils/predictateur-performance/',
+];
+
 async function pingIndexNow() {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,7 +28,7 @@ async function pingIndexNow() {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const { data: articles } = await supabase
       .from('articles')
-      .select('id, slug')
+      .select('id, slug, category')
       .eq('is_published', true);
 
     const HOST = 'www.na-coaching.com';
@@ -21,13 +36,17 @@ async function pingIndexNow() {
     const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
     const baseUrl = `https://${HOST}`;
 
+    const blogArticles = (articles || []).filter((a) => a.category !== 'Outils');
+
     const urls = [
-      baseUrl,
-      `${baseUrl}/coach`,
-      `${baseUrl}/labo`,
-      `${baseUrl}/boutique`,
-      `${baseUrl}/contact`,
-      ...(articles || []).map((a) => `${baseUrl}/blog/${a.slug || a.id}`),
+      `${baseUrl}/`,
+      `${baseUrl}/coach/`,
+      `${baseUrl}/labo/`,
+      `${baseUrl}/outils/`,
+      `${baseUrl}/boutique/`,
+      `${baseUrl}/contact/`,
+      ...STATIC_TOOL_PATHS.map((p) => `${baseUrl}${p}`),
+      ...blogArticles.map((a) => `${baseUrl}/blog/${a.slug || a.id}/`),
     ];
 
     console.log(`[IndexNow] Submitting ${urls.length} URLs to Bing & IndexNow for ${HOST}...`);

@@ -112,7 +112,7 @@ export default function LaboView({ articles, siteContent }) {
                 <AnimWrapper delay={0.1}>
                     <div className="mb-24">
                         <div className="flex items-center gap-4 mb-10">
-                            <h3 className="text-2xl font-black uppercase tracking-tight text-black">L'Encyclopédie Suprême</h3>
+                            <h2 className="text-2xl font-black uppercase tracking-tight text-black">L'Encyclopédie Suprême</h2>
                             <div className="h-0.5 bg-gradient-to-r from-[#FF6B00]/20 to-transparent flex-grow"></div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -122,9 +122,9 @@ export default function LaboView({ articles, siteContent }) {
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B00]/10 rounded-full blur-[100px] -mr-16 -mt-16 group-hover:bg-[#FF6B00]/20 transition-all duration-700"></div>
                                 <div className="relative z-10">
                                     <div className="bg-[#FF6B00] text-black font-black uppercase tracking-tighter text-[10px] py-1 px-3 rounded-full w-fit mb-6">Volume 01</div>
-                                    <h4 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
+                                    <h3 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
                                         La Science de la Force
-                                    </h4>
+                                    </h3>
                                     <p className="text-zinc-400 text-xs leading-relaxed">
                                         Mécanique musculaire, hypertrophie et programmation. Le guide suprême pour devenir plus fort.
                                     </p>
@@ -139,9 +139,9 @@ export default function LaboView({ articles, siteContent }) {
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B00]/10 rounded-full blur-[100px] -mr-16 -mt-16 group-hover:bg-[#FF6B00]/20 transition-all duration-700"></div>
                                 <div className="relative z-10">
                                     <div className="bg-[#FF6B00] text-black font-black uppercase tracking-tighter text-[10px] py-1 px-3 rounded-full w-fit mb-6">Volume 02</div>
-                                    <h4 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
+                                    <h3 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
                                         La Science de l'Endurance
-                                    </h4>
+                                    </h3>
                                     <p className="text-zinc-400 text-xs leading-relaxed">
                                         VMA, seuils et physiologie cardio-vasculaire. Optimisez votre moteur aérobie à l'infini.
                                     </p>
@@ -156,9 +156,9 @@ export default function LaboView({ articles, siteContent }) {
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B00]/10 rounded-full blur-[100px] -mr-16 -mt-16 group-hover:bg-[#FF6B00]/20 transition-all duration-700"></div>
                                 <div className="relative z-10">
                                     <div className="bg-[#FF6B00] text-black font-black uppercase tracking-tighter text-[10px] py-1 px-3 rounded-full w-fit mb-6">Volume 03</div>
-                                    <h4 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
+                                    <h3 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
                                         La Science de la Santé
-                                    </h4>
+                                    </h3>
                                     <p className="text-zinc-400 text-xs leading-relaxed">
                                         Nutrition, longévité et récupération profonde. Les secrets pour durer et exceller biologiquement.
                                     </p>
@@ -173,9 +173,9 @@ export default function LaboView({ articles, siteContent }) {
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF6B00]/10 rounded-full blur-[100px] -mr-16 -mt-16 group-hover:bg-[#FF6B00]/20 transition-all duration-700"></div>
                                 <div className="relative z-10">
                                     <div className="bg-[#FF6B00] text-black font-black uppercase tracking-tighter text-[10px] py-1 px-3 rounded-full w-fit mb-6">Volume 04</div>
-                                    <h4 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
+                                    <h3 className="text-2xl font-black uppercase text-white mb-4 group-hover:text-[#FF6B00] transition-colors leading-[0.9] tracking-tighter">
                                         Anecdotes Sportives
-                                    </h4>
+                                    </h3>
                                     <p className="text-zinc-400 text-xs leading-relaxed">
                                         Histoires insolites, secrets des champions et résumés surprenants. La culture sportive sous un autre angle.
                                     </p>
@@ -194,7 +194,7 @@ export default function LaboView({ articles, siteContent }) {
                 {/* SEARCH & FILTERS FOR REGULAR ARTICLES */}
                 <AnimWrapper delay={0.2}>
                     <div className="flex items-center gap-4 mb-8">
-                        <h3 className="text-2xl font-black uppercase tracking-tight text-black">Accès Direct</h3>
+                        <h2 className="text-2xl font-black uppercase tracking-tight text-black">Accès Direct</h2>
                         <div className="h-px bg-zinc-100 flex-grow"></div>
                     </div>
 

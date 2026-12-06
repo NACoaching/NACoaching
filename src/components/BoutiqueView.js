@@ -78,7 +78,7 @@ export default function BoutiqueView({ products, siteContent, allReviews }) {
                                     </div>
                                     <div className="mb-4">
                                         <span className="text-[10px] font-black uppercase tracking-widest text-[#FF6B00]/60">{product.category || 'Programmes'}</span>
-                                        <h3 className="text-3xl font-black uppercase mt-1">{product.title}</h3>
+                                        <h2 className="text-3xl font-black uppercase mt-1">{product.title}</h2>
                                     </div>
 
                                     {/* Star Rating */}

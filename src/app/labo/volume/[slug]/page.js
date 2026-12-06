@@ -6,6 +6,7 @@ export const revalidate = 3600; // Cache pendant 1 heure pour la vitesse (ISR)
 import { supabase } from '@/lib/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
 
 async function getVolumeData(slug) {
     try {
@@ -53,17 +54,17 @@ export async function generateMetadata({ params }) {
     let titleFromSlug = slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     titleFromSlug = titleFromSlug.replace(/Lendurance/gi, "L'Endurance").replace(/L Endurance/gi, "L'Endurance");
 
+    const title = formatTitle(titleFromSlug);
+    const description = formatDescription(`Explorez notre volume dédié : ${titleFromSlug}. Dossiers scientifiques et guides d'entraînement en force, endurance et santé par un Master EOPS.`);
+
     return {
-        title: `${titleFromSlug} | Encyclopédie NA Coaching`,
-        description: `Explorez notre Volume dédié : ${titleFromSlug}. Retrouvez des dizaines d'articles d'expertise en Force, Endurance, et Mode de vie.`,
-        openGraph: {
-            title: `${titleFromSlug} | NA Coaching`,
-            description: `Le guide complet pour maîtriser ce domaine.`,
-            type: 'website'
-        },
-        alternates: {
-            canonical: `https://www.na-coaching.com/labo/volume/${slug}/`,
-        }
+        title,
+        description,
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: `/labo/volume/${slug}/`,
+        }),
     };
 }
 
@@ -155,7 +156,7 @@ export default async function VolumePage({ params }) {
                     {!hasContent ? (
                         <div className="text-center py-20 bg-zinc-900/50 rounded-lg border border-zinc-800 border-dashed">
                             <BookOpen size={48} className="mx-auto text-zinc-600 mb-4" />
-                            <h3 className="text-xl font-black uppercase text-zinc-300 mb-2">Volume en cours de rédaction</h3>
+                            <h2 className="text-xl font-black uppercase text-zinc-300 mb-2">Volume en cours de rédaction</h2>
                             <p className="text-zinc-500 text-sm">Les articles de ce volume seront bientôt publiés par NA Coaching.</p>
                         </div>
                     ) : (

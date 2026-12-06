@@ -104,9 +104,9 @@ export default function RelatedTools({ currentTool, max = 4 }) {
 
     return (
         <div className="mt-16 pt-12 border-t border-zinc-200">
-            <h3 className="text-xl font-black uppercase mb-2 text-black">
+            <h2 className="text-xl font-black uppercase mb-2 text-black">
                 Outils complémentaires
-            </h3>
+            </h2>
             <p className="text-sm text-zinc-700 mb-6">
                 Combine ces outils pour une approche complète de ta progression.
             </p>

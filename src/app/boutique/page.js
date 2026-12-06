@@ -1,19 +1,17 @@
 import { supabase } from '@/lib/supabaseClient';
-import { ShoppingBag, ChevronRight, Star } from 'lucide-react';
-import Link from 'next/link';
+import { formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
+
+const boutiqueTitle = formatTitle('Boutique : Programmes Musculation & Ebooks Sport');
+const boutiqueDesc = formatDescription("Programmes d'entraînement et ebooks basés sur la science pour la musculation, le running et la préparation physique. Par un coach expert EOPS.");
 
 export const metadata = {
-    title: 'Boutique — Programmes Musculation & Ebooks Sport',
-    description: 'Programmes d\'entraînement et ebooks basés sur la science pour la musculation, le running et la préparation physique. Par un coach expert EOPS.',
-    openGraph: {
-        title: 'Boutique — Programmes Musculation & Ebooks Sport',
-        description: 'Programmes de coaching et ebooks sport basés sur la physiologie et la biomécanique.',
-        url: 'https://www.na-coaching.com/boutique',
-        type: 'website',
-    },
-    alternates: {
-        canonical: 'https://www.na-coaching.com/boutique/',
-    }
+    title: boutiqueTitle,
+    description: boutiqueDesc,
+    ...buildSocialMetadata({
+        title: boutiqueTitle,
+        description: boutiqueDesc,
+        pathname: '/boutique/',
+    }),
 };
 
 export const revalidate = 3600;

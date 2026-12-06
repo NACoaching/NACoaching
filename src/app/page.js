@@ -1,18 +1,22 @@
 import { supabase } from '@/lib/supabaseClient';
 import Link from 'next/link';
-import Head from 'next/head';
 import Image from 'next/image';
 import AnimWrapper from '@/components/AnimWrapper';
 import { Award, Activity, UserCheck, HeartPulse, ChevronRight, ArrowRight, Dumbbell, Flame, Wind, Heart } from 'lucide-react';
 import HomeFAQ from '@/components/HomeFAQ';
 import { extractFirstImageFromContent } from '@/lib/contentProcessor';
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
 
 export const metadata = {
-  alternates: {
-    canonical: 'https://www.na-coaching.com/',
-  },
+  title: formatTitle("NA Coaching | Coach Sportif Master EOPS — Force & Running", { appendBrand: false }),
+  description: formatDescription("Coach sportif diplômé Master EOPS : musculation, running et réathlétisation. Programmes sur-mesure, 12 outils scientifiques gratuits et articles du Labo."),
+  ...buildSocialMetadata({
+    title: formatTitle("NA Coaching | Coach Sportif Master EOPS — Force & Running", { appendBrand: false }),
+    description: formatDescription("Coach sportif diplômé Master EOPS : musculation, running et réathlétisation. Programmes sur-mesure, 12 outils scientifiques gratuits et articles du Labo."),
+    pathname: '/',
+  }),
 };
 
 export default async function HomePage() {
@@ -24,9 +28,9 @@ export default async function HomePage() {
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: siteContent.find(c => c.key === 'site_title')?.value || 'NA Coaching',
-    url: 'https://www.na-coaching.com',
-    description: siteContent.find(c => c.key === 'site_description')?.value || 'Coaching sportif et réathlétisation par un expert Master EOPS',
+    name: 'NA Coaching',
+    url: `${SITE_URL}/`,
+    description: formatDescription(siteContent.find(c => c.key === 'site_description')?.value, 'Coaching sportif et réathlétisation par un expert Master EOPS.'),
   };
 
   const itemListJsonLd = {
@@ -34,14 +38,18 @@ export default async function HomePage() {
     "@type": "ItemList",
     "name": "Derniers articles du Labo",
     "numberOfItems": articles?.length || 0,
-    "itemListElement": articles?.map((article, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "name": article.title,
-      "url": article.category === 'Outils' && article.cta
-        ? `https://www.na-coaching.com${article.cta.startsWith('/') ? article.cta : `/outils/${article.cta}`}`
-        : `https://www.na-coaching.com/blog/${article.slug || article.id}`
-    })) || []
+    "itemListElement": articles?.map((article, index) => {
+      const rawToolPath = article.cta?.startsWith('/') ? article.cta : `/outils/${article.cta}`;
+      const toolPath = rawToolPath.endsWith('/') ? rawToolPath : `${rawToolPath}/`;
+      return {
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": article.title,
+        "url": article.category === 'Outils' && article.cta
+          ? `${SITE_URL}${toolPath}`
+          : `${SITE_URL}/blog/${article.slug || article.id}/`
+      };
+    }) || []
   };
 
   const DEFAULT_HOME_FAQS = [

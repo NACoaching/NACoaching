@@ -13,8 +13,9 @@ import ReadingProgress from '@/components/ReadingProgress';
 import Breadcrumb from '@/components/Breadcrumb';
 import AuthorBio from '@/components/AuthorBio';
 import { autoLinkContent, extractFirstImageFromContent } from '@/lib/contentProcessor';
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata, resolveOgImage } from '@/lib/seo';
 
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 
 export const revalidate = 10;
 
@@ -50,21 +51,21 @@ export async function generateMetadata({ params }) {
         });
     }
 
-    const finalTitle = overrides.title || `${article.title} - NA Coaching`;
-    const finalDesc = overrides.description || article.excerpt;
+    const finalTitle = formatTitle(overrides.title || article.title);
+    const finalDesc = formatDescription(overrides.description || article.excerpt, `Article scientifique "${article.title}" par Nolwen Albanesi, coach sportif Master EOPS.`);
+    const coverImage = article.image || extractFirstImageFromContent(article.content);
 
     return {
         title: finalTitle,
         description: finalDesc,
-        openGraph: {
+        ...buildSocialMetadata({
             title: finalTitle,
             description: finalDesc,
-            images: [article.image],
-        },
-        alternates: {
-            canonical: `https://www.na-coaching.com/blog/${article.slug || article.id}/`,
-        },
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com' }],
+            pathname: `/blog/${article.slug || article.id}/`,
+            image: coverImage,
+            type: 'article',
+        }),
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
     }
 }
 
@@ -111,7 +112,7 @@ export default async function ArticlePage({ params }) {
         '/outils/besoins-caloriques': '🔥',
         '/outils/macros-avancees': '🥑',
         '/outils/volume-effectif': '📊',
-        '/outils/ratio-acwr': '📈',
+        '/outils/acwr': '📈',
         '/outils/score-recuperation': '🔋',
     };
 
@@ -167,7 +168,7 @@ export default async function ArticlePage({ params }) {
     const siteContent = contentRes.data || [];
     const getContent = (key) => siteContent.find(c => c.key === key)?.value;
 
-    if (!article) return <div className="p-20 text-center">Article introuvable.</div>;
+    if (!article) notFound();
 
     if (isId && article.slug) {
         redirect(`/blog/${article.slug}/`);
@@ -188,23 +189,28 @@ export default async function ArticlePage({ params }) {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
         headline: article.title,
-        image: article.image ? [article.image] : [],
+        description: formatDescription(article.excerpt, article.title),
+        image: [resolveOgImage(article.image || extractFirstImageFromContent(article.content))],
         datePublished: article.created_at,
-        dateModified: article.created_at,
+        dateModified: article.updated_at || article.created_at,
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': currentUrl,
+        },
         author: {
             '@type': 'Person',
             name: coachName,
-            url: 'https://www.na-coaching.com/coach/',
+            url: `${SITE_URL}/coach/`,
             jobTitle: 'Coach Sportif - Master EOPS',
-            sameAs: ['https://www.na-coaching.com/coach/']
+            sameAs: [`${SITE_URL}/coach/`]
         },
         publisher: {
             '@type': 'Organization',
             name: 'NA Coaching',
-            url: 'https://www.na-coaching.com/',
+            url: `${SITE_URL}/`,
             logo: {
                 '@type': 'ImageObject',
-                url: 'https://www.na-coaching.com/logo.png'
+                url: `${SITE_URL}/logo.png`
             }
         }
     };
@@ -304,9 +310,9 @@ export default async function ArticlePage({ params }) {
                                     <span className="inline-block px-3 py-1 bg-[#FF6B00] text-black text-[10px] font-black uppercase tracking-widest rounded-full mb-4">
                                         Programme Recommandé
                                     </span>
-                                    <h4 className="text-2xl font-black uppercase mb-2 text-white">
+                                    <h2 className="text-2xl font-black uppercase mb-2 text-white">
                                         {article.cta_title || getContent('expert_box_title') || "Passez à l'action"}
-                                    </h4>
+                                    </h2>
                                     <p className="text-zinc-400 font-medium text-base leading-relaxed mb-6">
                                         {article.cta_text || getContent('expert_box_text') || "La lecture ne suffit pas pour progresser. Découvrez le programme complet incluant les méthodes, protocoles et entraînements abordés sur ce site."}
                                     </p>
@@ -339,7 +345,7 @@ export default async function ArticlePage({ params }) {
                                         Recommandation de l&apos;expert
                                     </span>
                                     {article.affiliate_title && (
-                                        <h4 className="text-xl font-black uppercase mb-2 text-black">{article.affiliate_title}</h4>
+                                        <h2 className="text-xl font-black uppercase mb-2 text-black">{article.affiliate_title}</h2>
                                     )}
                                     <p className="text-zinc-800 font-medium text-lg leading-relaxed mb-6">
                                         {article.affiliate_text || "Profitez de cette recommandation pour optimiser vos résultats."}
@@ -376,15 +382,15 @@ export default async function ArticlePage({ params }) {
 
                     {/* RELATED ARTICLES */}
                     <div className="mt-20 pt-12 border-t border-zinc-200">
-                        <h3 className="text-2xl font-black uppercase mb-8 text-black text-center">{article.related_title || "Pour aller plus loin"}</h3>
+                        <h2 className="text-2xl font-black uppercase mb-8 text-black text-center">{article.related_title || "Pour aller plus loin"}</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {relatedArticles.map((relatedArticle) => (
                                 <Link href={`/blog/${relatedArticle.slug || relatedArticle.id}`} key={relatedArticle.id} className="group block">
                                     <div className="bg-zinc-50 rounded-lg p-6 border border-zinc-100 hover:border-[#FF6B00] hover:shadow-md transition-all h-full flex flex-col">
                                         <div className="text-[#FF6B00] text-xs font-black uppercase tracking-widest mb-2">{relatedArticle.category}</div>
-                                        <h4 className="text-lg font-bold uppercase leading-snug mb-3 text-black group-hover:text-[#FF6B00] transition line-clamp-2">
+                                        <h3 className="text-lg font-bold uppercase leading-snug mb-3 text-black group-hover:text-[#FF6B00] transition line-clamp-2">
                                             {relatedArticle.title}
-                                        </h4>
+                                        </h3>
                                         <div className="mt-auto text-xs font-bold text-zinc-400 group-hover:text-black transition">Lire l&apos;article →</div>
                                     </div>
                                 </Link>
@@ -395,7 +401,7 @@ export default async function ArticlePage({ params }) {
                     {/* RELATED TOOLS - MAILLAGE INTERNE DYNAMIQUE */}
                     {articleTools.length > 0 && (
                         <div className="mt-16 pt-12 border-t border-zinc-100 bg-zinc-50/50 p-8 rounded-xl">
-                            <h3 className="text-xl font-black uppercase mb-6 text-black">Outils Scientifiques Gratuits</h3>
+                            <h2 className="text-xl font-black uppercase mb-6 text-black">Outils Scientifiques Gratuits</h2>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {articleTools.map((tool) => {
                                     const icon = toolEmojis[tool.cta] || '🔧';

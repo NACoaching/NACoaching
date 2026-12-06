@@ -1,18 +1,18 @@
 import { supabase } from '@/lib/supabaseClient';
 import LaboView from '@/components/LaboView';
+import { formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
+
+const laboTitle = formatTitle('Le Labo : Articles Musculation, Running & Science');
+const laboDesc = formatDescription("Découvrez nos articles scientifiques sur la musculation, le running, la nutrition sportive et la réathlétisation. Conseils d'expert Master EOPS.");
 
 export const metadata = {
-    title: 'Le Labo — Articles Musculation, Running & Performance Sportive',
-    description: 'Découvrez nos articles scientifiques sur la musculation, le running, la nutrition sportive et la réathlétisation. Conseils d\'expert Master EOPS.',
-    openGraph: {
-        title: 'Le Labo — Articles Musculation, Running & Performance Sportive',
-        description: 'Articles scientifiques sur la performance, la physiologie et la réathlétisation par un coach expert EOPS.',
-        url: 'https://www.na-coaching.com/labo',
-        type: 'website',
-    },
-    alternates: {
-        canonical: 'https://www.na-coaching.com/labo/',
-    }
+    title: laboTitle,
+    description: laboDesc,
+    ...buildSocialMetadata({
+        title: laboTitle,
+        description: laboDesc,
+        pathname: '/labo/',
+    }),
 };
 
 export const revalidate = 10; // Enable ISR (10 seconds) for faster updates

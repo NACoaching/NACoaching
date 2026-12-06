@@ -2,13 +2,19 @@ import React from 'react';
 import ContactForm from '@/components/ContactForm';
 import HomeFAQ from '@/components/HomeFAQ';
 import { supabase } from '@/lib/supabaseClient';
+import { formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
+
+const contactTitle = formatTitle('Contact : Coaching Personnalisé & Suivi Sportif');
+const contactDesc = formatDescription('Contactez votre coach sportif Master EOPS pour un programme personnalisé, un suivi en musculation, running ou réathlétisation.');
 
 export const metadata = {
-    title: 'Contact — Coaching Personnalisé & Suivi Sportif',
-    description: 'Contactez votre coach sportif pour un programme personnalisé, un suivi en musculation, running ou réathlétisation. Réponse rapide garantie.',
-    alternates: {
-        canonical: 'https://www.na-coaching.com/contact/',
-    },
+    title: contactTitle,
+    description: contactDesc,
+    ...buildSocialMetadata({
+        title: contactTitle,
+        description: contactDesc,
+        pathname: '/contact/',
+    }),
 };
 
 export const revalidate = 3600;

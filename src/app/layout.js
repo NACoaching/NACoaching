@@ -19,8 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 import { supabase } from '@/lib/supabaseClient';
+import { SITE_URL, DEFAULT_OG_IMAGE, formatTitle, formatDescription } from '@/lib/seo';
 
-const siteUrl = 'https://www.na-coaching.com/';
+const siteUrl = `${SITE_URL}/`;
 
 export async function generateMetadata() {
   const { data } = await supabase.from('site_content').select('*');
@@ -29,23 +30,33 @@ export async function generateMetadata() {
     data.forEach(item => { content[item.key] = item.value });
   }
 
+  const defaultTitle = formatTitle(
+    content.site_title || "NA Coaching | Coach Sportif Master EOPS — Force & Running",
+    { appendBrand: false }
+  );
+  const defaultDescription = formatDescription(
+    content.site_description,
+    "Coach sportif diplômé Master EOPS : musculation, running et réathlétisation. Programmes sur-mesure, 12 outils scientifiques gratuits et articles du Labo."
+  );
+
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: "NA Coaching | Coach Expert EOPS — Musculation, Running & Réathlétisation",
+      default: defaultTitle,
       template: "%s"
     },
-    description: content.site_description || "Atteignez vos sommets athlétiques avec l'expertise d'un coach Master EOPS. Programmes sur-mesure, outils scientifiques gratuits et articles spécialisés pour transformer vos performances.",
+    description: defaultDescription,
     openGraph: {
-      title: content.site_title || "NA COACHING",
-      description: content.site_description || "Coaching sportif et réathlétisation par un expert Master EOPS",
+      title: defaultTitle,
+      description: defaultDescription,
       url: siteUrl,
       siteName: 'NA Coaching',
       images: [
         {
-          url: content.logo_url || '/logo.png',
-          width: 800,
-          height: 600,
+          url: DEFAULT_OG_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: defaultTitle,
         },
       ],
       locale: 'fr_FR',
@@ -53,11 +64,11 @@ export async function generateMetadata() {
     },
     twitter: {
       card: 'summary_large_image',
-      title: content.site_title || "NA COACHING",
-      description: content.site_description || "Coaching sportif et réathlétisation par un expert Master EOPS",
-      images: [content.logo_url || '/logo.png'],
+      title: defaultTitle,
+      description: defaultDescription,
+      images: [DEFAULT_OG_IMAGE],
     },
-    authors: [{ name: 'NA Coaching', url: siteUrl }],
+    authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
     publisher: 'NA Coaching',
   };
 }
@@ -66,7 +77,7 @@ export default async function RootLayout({ children }) {
   const { data } = await supabase.from('site_content').select('value').eq('key', 'logo_url').single();
   const initialLogoUrl = data?.value || '/logo.png';
 
-  const logoUrl = initialLogoUrl.startsWith('http') ? initialLogoUrl : `${siteUrl.replace(/\/$/, '')}${initialLogoUrl}`;
+  const logoUrl = initialLogoUrl.startsWith('http') ? initialLogoUrl : `${SITE_URL}${initialLogoUrl}`;
 
   const organizationJsonLd = {
     "@context": "https://schema.org",
@@ -74,6 +85,7 @@ export default async function RootLayout({ children }) {
     "name": "NA Coaching",
     "url": siteUrl,
     "logo": logoUrl,
+    "email": "contact.nacoaching@gmail.com",
     "sameAs": [
       "https://www.instagram.com/na_coaching_/",
       "https://www.youtube.com/@nacoaching"
@@ -96,7 +108,7 @@ export default async function RootLayout({ children }) {
         <main className="pt-16 min-h-screen">
           {children}
         </main>
-        <Footer />
+        <Footer initialLogoUrl={initialLogoUrl} />
         <CookieBanner />
         <Analytics />
         <SpeedInsights />

@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 
 import Calculator1RM from "@/components/tools/Calculator1RM";
 import AnimWrapper from "@/components/AnimWrapper";
@@ -16,24 +17,20 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/calculateur-1rm');
-    const displayTitle = article.title || 'Calculateur 1RM Musculation : Formules Brzycki & Epley';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || 'Calculez votre charge maximale (1RM) avec les formules Brzycki et Epley. Tableau des pourcentages et calcul immédiat pour planifier vos cycles de force.';
-    
+    const title = formatTitle(article.seo_title || article.title || "Calculateur 1RM Musculation : Brzycki & Epley");
+    const description = formatDescription(article.meta_desc || article.intro, "Calculez gratuitement votre charge maximale (1RM) avec les formules Brzycki et Epley et obtenez vos pourcentages de charge pour la force.");
+
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: {
-            canonical: 'https://www.na-coaching.com/outils/calculateur-1rm/',
-        }
-    }
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/calculateur-1rm/',
+            image: article.image,
+        }),
+    };
 }
 
 const softwareJsonLd = {
@@ -154,7 +151,7 @@ export default async function Calculator1RMPage() {
                         <div className="mt-12 border-t border-zinc-200 pt-12 flex flex-col items-center">
                             <div className="flex items-center gap-2 mb-8">
                                 <Info size={16} className="text-[#FF6B00]" />
-                                <h4 className="text-sm font-bold tracking-wider text-zinc-500 font-bold">Expertise Matériel</h4>
+                                <h2 className="text-sm font-bold tracking-wider text-zinc-500 font-bold">Expertise Matériel</h2>
                             </div>
 
                             <div className="max-w-md w-full mx-auto">

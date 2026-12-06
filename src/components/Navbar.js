@@ -42,13 +42,13 @@ export default function Navbar({ initialLogoUrl = '/logo.png' }) {
                 </div>
 
                 <div className="hidden md:block">
-                    <a href="https://instagram.com/na_coaching_" target="_blank" className="bg-[#FF6B00] p-2 rounded-full hover:scale-110 transition inline-block">
+                    <a href="https://instagram.com/na_coaching_" target="_blank" rel="noopener noreferrer" aria-label="Instagram NA Coaching" className="bg-[#FF6B00] p-2 rounded-full hover:scale-110 transition inline-block">
                         <Instagram size={20} className="text-black" />
                     </a>
                 </div>
 
                 {/* MOBILE MENU TOGGLE */}
-                <button className="md:hidden z-50 relative text-white" onClick={() => setIsOpen(!isOpen)}>
+                <button aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"} className="md:hidden z-50 relative text-white" onClick={() => setIsOpen(!isOpen)}>
                     {isOpen ? <X size={32} /> : <Menu size={32} />}
                 </button>
             </div>
@@ -71,7 +71,7 @@ export default function Navbar({ initialLogoUrl = '/logo.png' }) {
                         <Link href="/contact" onClick={() => setIsOpen(false)} className="text-3xl font-bold uppercase hover:text-[#FF6B00]">Contact</Link>
 
                         <div className="pt-8">
-                            <a href="https://instagram.com/na_coaching_" target="_blank" className="bg-[#FF6B00] p-4 rounded-full inline-block">
+                            <a href="https://instagram.com/na_coaching_" target="_blank" rel="noopener noreferrer" aria-label="Instagram NA Coaching" className="bg-[#FF6B00] p-4 rounded-full inline-block">
                                 <Instagram size={32} className="text-black" />
                             </a>
                         </div>

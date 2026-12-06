@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 
 import CalculatorCalories from "@/components/tools/CalculatorCalories";
 import AnimWrapper from "@/components/AnimWrapper";
@@ -16,24 +17,20 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/besoins-caloriques');
-    const displayTitle = article.title || 'Calculateur TDEE Gratuit : Calories Journalières & Métabolisme';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || 'Calculez gratuitement votre dépense énergétique totale (TDEE) et votre métabolisme de base. Ajustez votre apport calorique exact pour sécher ou prendre du muscle.';
+    const title = formatTitle(article.seo_title || article.title || "Calculateur TDEE : Calories Journalières & Métabolisme");
+    const description = formatDescription(article.meta_desc || article.intro, "Calculez gratuitement votre dépense énergétique totale (TDEE) et métabolisme de base pour ajuster vos calories en sèche ou prise de muscle.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: {
-            canonical: 'https://www.na-coaching.com/outils/besoins-caloriques/',
-        }
-    }
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/besoins-caloriques/',
+            image: article.image,
+        }),
+    };
 }
 
 const softwareJsonLd = {
@@ -146,7 +143,7 @@ export default async function CalculatorCaloriesPage() {
                         <div className="mt-12 border-t border-zinc-200 pt-12 flex flex-col items-center">
                             <div className="flex items-center gap-2 mb-8">
                                 <Info size={16} className="text-[#FF6B00]" />
-                                <h4 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h4>
+                                <h2 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h2>
                             </div>
 
                             <div className="max-w-md w-full mx-auto">

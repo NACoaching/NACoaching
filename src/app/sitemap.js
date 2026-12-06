@@ -1,112 +1,163 @@
 import { supabase } from '@/lib/supabaseClient';
 
-export default async function sitemap() {
-    const baseUrl = 'https://www.na-coaching.com';
+const STATIC_TOOLS = [
+    '/outils/calculateur-1rm/',
+    '/outils/besoins-caloriques/',
+    '/outils/convertisseur-vitesse/',
+    '/outils/vma-vo2/',
+    '/outils/frequence-cardiaque/',
+    '/outils/acwr/',
+    '/outils/score-recuperation/',
+    '/outils/macros-avancees/',
+    '/outils/rpe-1rm/',
+    '/outils/volume-effectif/',
+    '/outils/test-demi-cooper/',
+    '/outils/predictateur-performance/',
+];
 
-    // Get all articles (only published for sitemap)
-    const { data: articles } = await supabase.from('articles').select('id, slug, category, created_at, cta').eq('is_published', true);
+const SITE_FALLBACK_DATE = new Date('2026-03-16T00:00:00.000Z');
 
-    const blogUrls = (articles || [])
-        .filter(article => article.category !== 'Outils')
-        .map((article) => ({
-            url: `${baseUrl}/blog/${article.slug || article.id}/`,
-            lastModified: new Date(article.created_at),
-            changeFrequency: 'weekly',
-            priority: 0.8,
-        }));
+function toValidDate(value, fallback = SITE_FALLBACK_DATE) {
+    if (!value) return fallback;
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? fallback : d;
+}
 
-    const toolUrls = (articles || [])
-        .filter(article => article.category === 'Outils')
-        .map((article) => ({
-            url: article.cta.startsWith('/') ? `${baseUrl}${article.cta}/` : `${baseUrl}/outils/${article.cta}/`,
-            lastModified: new Date(article.created_at),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        }));
+function getLatestDate(items, fallback = SITE_FALLBACK_DATE) {
+    if (!items || items.length === 0) return fallback;
+    let latest = 0;
+    for (const item of items) {
+        const ts = toValidDate(item.updated_at || item.created_at, fallback).getTime();
+        if (ts > latest) latest = ts;
+    }
+    return latest > 0 ? new Date(latest) : fallback;
+}
 
-    // Get unique categories for Labo category pages and normalize them to avoid duplicates
-    const categoriesRaw = [...new Set((articles || []).map(a => a.category).filter(Boolean))];
-    const categories = Array.from(new Map(categoriesRaw.map(cat => [cat.toLowerCase().trim(), cat])).values());
-
-    // Helper to create clean SEO-friendly slugs (no accents, lowercase)
-    const slugify = (str) => str
+function slugify(str) {
+    return str
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim()
         .replace(/\s+/g, '-')
         .replace(/[^a-z0-9-]/g, '');
+}
+
+export default async function sitemap() {
+    const baseUrl = 'https://www.na-coaching.com';
+
+    const [{ data: articles }, { data: products }] = await Promise.all([
+        supabase.from('articles').select('id, slug, category, created_at, cta').eq('is_published', true),
+        supabase.from('products').select('id, slug, created_at'),
+    ]);
+
+    const publishedArticles = articles || [];
+    const allProducts = products || [];
+
+    const blogArticles = publishedArticles.filter(article => article.category !== 'Outils');
+    const toolArticles = publishedArticles.filter(article => article.category === 'Outils');
+
+    const latestBlogDate = getLatestDate(blogArticles);
+    const latestToolDate = getLatestDate(toolArticles);
+    const latestProductDate = getLatestDate(allProducts);
+    const latestSiteDate = new Date(Math.max(latestBlogDate.getTime(), latestToolDate.getTime(), latestProductDate.getTime()));
+
+    const blogUrls = blogArticles.map((article) => ({
+        url: `${baseUrl}/blog/${article.slug || article.id}/`,
+        lastModified: toValidDate(article.created_at),
+        changeFrequency: 'weekly',
+        priority: 0.8,
+    }));
+
+    // Merge all 12 static tool routes with DB dates (deduplicated, clean trailing slashes)
+    const toolDateMap = new Map();
+    for (const article of toolArticles) {
+        if (!article.cta) continue;
+        let path = article.cta.startsWith('/') ? article.cta : `/outils/${article.cta}`;
+        path = path.endsWith('/') ? path : `${path}/`;
+        toolDateMap.set(path, toValidDate(article.created_at));
+    }
+
+    const toolUrlSet = new Set([...STATIC_TOOLS, ...toolDateMap.keys()]);
+    const toolUrls = Array.from(toolUrlSet).map((path) => ({
+        url: `${baseUrl}${path}`,
+        lastModified: toolDateMap.get(path) || latestToolDate,
+        changeFrequency: 'monthly',
+        priority: 0.85,
+    }));
+
+    // Unique non-Outils categories for Labo category & volume pages
+    const categoriesRaw = [...new Set(blogArticles.map(a => a.category).filter(Boolean))];
+    const categories = Array.from(new Map(categoriesRaw.map(cat => [cat.toLowerCase().trim(), cat])).values());
 
     const categoryUrls = categories
         .filter(cat => !cat.toLowerCase().includes('volume'))
-        .map(category => ({
-            url: `${baseUrl}/labo/${slugify(category)}/`,
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 0.75,
-        }));
+        .map(category => {
+            const catArticles = blogArticles.filter(a => a.category?.toLowerCase().trim() === category.toLowerCase().trim());
+            return {
+                url: `${baseUrl}/labo/${slugify(category)}/`,
+                lastModified: getLatestDate(catArticles, latestBlogDate),
+                changeFrequency: 'weekly',
+                priority: 0.75,
+            };
+        });
 
-    // Add explicit URLs for the 3 Encyclopedia Volumes
     const volumeCategories = categories.filter(cat => cat.toLowerCase().includes('volume'));
     const volumeUrls = volumeCategories.map(vol => {
-        // Basic slugification for volumes (e.g. "Volume 1 : La Science de la Force" -> "1-la-science-de-la-force")
         const cleanSlug = slugify(vol.replace(/volume\s*\d*\s*:/gi, '').replace(/volume\s*\d*/gi, '').trim());
-        // For volumes, we might want to keep the number if it's there
         const volNumber = vol.match(/volume\s*(\d+)/i)?.[1] || '';
         const finalSlug = volNumber ? `${volNumber}-${cleanSlug}` : cleanSlug;
+        const volArticles = blogArticles.filter(a => a.category?.toLowerCase().trim() === vol.toLowerCase().trim());
 
         return {
             url: `${baseUrl}/labo/volume/${finalSlug}/`,
-            lastModified: new Date(),
-            changeFrequency: 'daily', // High priority for pillar pages
-            priority: 0.95,
+            lastModified: getLatestDate(volArticles, latestBlogDate),
+            changeFrequency: 'weekly',
+            priority: 0.9,
         };
     });
 
-    // Get all products
-    const { data: products } = await supabase.from('products').select('id, slug, created_at');
-
-    const productUrls = products?.map((product) => ({
+    const productUrls = allProducts.map((product) => ({
         url: `${baseUrl}/boutique/${product.slug || product.id}/`,
-        lastModified: new Date(product.created_at),
+        lastModified: toValidDate(product.created_at),
         changeFrequency: 'monthly',
-        priority: 0.7,
-    })) || [];
+        priority: 0.75,
+    }));
 
     return [
         {
-            url: baseUrl,
-            lastModified: new Date(),
+            url: `${baseUrl}/`,
+            lastModified: latestSiteDate,
             changeFrequency: 'weekly',
             priority: 1,
         },
         {
             url: `${baseUrl}/labo/`,
-            lastModified: new Date(),
+            lastModified: latestBlogDate,
             changeFrequency: 'daily',
             priority: 0.9,
         },
         {
-            url: `${baseUrl}/boutique/`,
-            lastModified: new Date(),
+            url: `${baseUrl}/outils/`,
+            lastModified: latestToolDate,
             changeFrequency: 'monthly',
             priority: 0.9,
         },
         {
-            url: `${baseUrl}/outils/`,
-            lastModified: new Date(),
+            url: `${baseUrl}/boutique/`,
+            lastModified: latestProductDate,
             changeFrequency: 'monthly',
-            priority: 0.9,
+            priority: 0.85,
         },
         {
             url: `${baseUrl}/coach/`,
-            lastModified: new Date(),
+            lastModified: SITE_FALLBACK_DATE,
             changeFrequency: 'monthly',
             priority: 0.8,
         },
         {
             url: `${baseUrl}/contact/`,
-            lastModified: new Date(),
+            lastModified: SITE_FALLBACK_DATE,
             changeFrequency: 'monthly',
             priority: 0.7,
         },

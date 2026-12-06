@@ -1,10 +1,18 @@
 import { supabase } from '@/lib/supabaseClient';
 import AnimWrapper from "@/components/AnimWrapper";
+import { formatTitle, formatDescription, buildSocialMetadata } from '@/lib/seo';
+
+const privacyTitle = formatTitle('Politique de Confidentialité & RGPD');
+const privacyDesc = formatDescription('Politique de confidentialité de NA Coaching : collecte de données, cookies, droits RGPD et protection de la vie privée.');
 
 export const metadata = {
-    title: 'Politique de Confidentialité',
-    description: 'Politique de confidentialité de NA Coaching : collecte de données, cookies, droits RGPD et protection de la vie privée.',
-    alternates: { canonical: 'https://www.na-coaching.com/politique-confidentialite/' },
+    title: privacyTitle,
+    description: privacyDesc,
+    ...buildSocialMetadata({
+        title: privacyTitle,
+        description: privacyDesc,
+        pathname: '/politique-confidentialite/',
+    }),
 };
 
 export const dynamic = 'force-dynamic';

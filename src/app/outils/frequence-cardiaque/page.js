@@ -1,3 +1,4 @@
+import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata } from "@/lib/seo";
 
 import CalculatorHeartRate from "@/components/tools/CalculatorHeartRate";
 import AnimWrapper from "@/components/AnimWrapper";
@@ -16,24 +17,20 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const article = await getToolArticle('/outils/frequence-cardiaque');
-    const displayTitle = article.title || 'Formule de Karvonen : Calculateur Zones Cardio en Ligne';
-    const seoTitle = article.seo_title || displayTitle;
-    const description = article.meta_desc || article.intro || 'Calculez vos 5 zones de fréquence cardiaque avec la formule de Karvonen (FC Réserve). Optimisez votre endurance fondamentale et vos séances sans approximations.';
+    const title = formatTitle(article.seo_title || article.title || "Formule de Karvonen : Calculateur Zones Cardio FC");
+    const description = formatDescription(article.meta_desc || article.intro, "Calculez vos 5 zones de fréquence cardiaque (endurance fondamentale, seuil, VMA) grâce à la méthode scientifique de Karvonen.");
 
     return {
-        title: seoTitle.includes('NA Coaching') ? seoTitle : `${seoTitle} | NA Coaching`,
-        description: description,
-        authors: [{ name: 'NA Coaching (Master EOPS)', url: 'https://www.na-coaching.com/' }],
-        openGraph: {
-            title: seoTitle,
-            description: description,
-            images: [article.image || '/logo.png'],
-            type: 'website',
-        },
-        alternates: {
-            canonical: 'https://www.na-coaching.com/outils/frequence-cardiaque/',
-        }
-    }
+        title,
+        description,
+        authors: [{ name: 'Nolwen Albanesi — NA Coaching', url: `${SITE_URL}/coach/` }],
+        ...buildSocialMetadata({
+            title,
+            description,
+            pathname: '/outils/frequence-cardiaque/',
+            image: article.image,
+        }),
+    };
 }
 
 const softwareJsonLd = {
@@ -146,7 +143,7 @@ export default async function CalculatorHeartRatePage() {
                         <div className="mt-12 border-t border-zinc-200 pt-12 flex flex-col items-center">
                             <div className="flex items-center gap-2 mb-8">
                                 <Info size={16} className="text-[#FF6B00]" />
-                                <h4 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h4>
+                                <h2 className="text-sm font-bold tracking-wider text-zinc-700 font-bold">Expertise Matériel</h2>
                             </div>
 
                             <div className="max-w-md w-full mx-auto">

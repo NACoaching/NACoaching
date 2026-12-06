@@ -5,9 +5,9 @@ import { supabase } from '@/lib/supabaseClient';
 import Link from 'next/link';
 import Image from 'next/image';
 
-export default function Footer() {
+export default function Footer({ initialLogoUrl = '/logo.png' }) {
     const [siteContent, setSiteContent] = useState({
-        logo_url: '/logo.png',
+        logo_url: initialLogoUrl,
         footer_text: "Expertise scientifique au service de la performance sportive et de la santé. Basé sur les principes de l'entraînement et l'optimisation des performances (EOPS)."
     });
 
@@ -51,7 +51,7 @@ export default function Footer() {
                         </p>
                     </div>
                     <div>
-                        <h4 className="font-black uppercase tracking-widest mb-6 text-[#FF6B00]">{siteContent.footer_newsletter_title || 'Newsletter'}</h4>
+                        <p className="font-black uppercase tracking-widest mb-6 text-[#FF6B00]">{siteContent.footer_newsletter_title || 'Newsletter'}</p>
                         <p className="text-xs text-zinc-400 mb-4 italic">{siteContent.footer_newsletter_text || 'Recevez mes analyses scientifiques (Gratuit).'}</p>
                         <form onSubmit={handleSubscribe} className="flex gap-2">
                             <input
@@ -65,7 +65,7 @@ export default function Footer() {
                         </form>
                     </div>
                     <div>
-                        <h4 className="font-black uppercase tracking-widest mb-6 text-[#FF6B00]">Découvrir</h4>
+                        <p className="font-black uppercase tracking-widest mb-6 text-[#FF6B00]">Découvrir</p>
                         <div className="flex flex-col gap-3 text-sm text-zinc-400 font-medium">
                             <Link href="/outils/rpe-1rm" className="hover:text-white transition">Calculateur RPE / 1RM</Link>
                             <Link href="/outils/test-demi-cooper" className="hover:text-white transition">Test Demi-Cooper (VMA)</Link>
@@ -74,7 +74,7 @@ export default function Footer() {
                         </div>
                     </div>
                     <div className="flex flex-col md:items-end">
-                        <h4 className="font-black uppercase tracking-widest mb-6 text-[#FF6B00]">{siteContent.footer_follow_title || "Réseaux"}</h4>
+                        <p className="font-black uppercase tracking-widest mb-6 text-[#FF6B00]">{siteContent.footer_follow_title || "Réseaux"}</p>
                         <div className="flex gap-4">
                             <a href="https://instagram.com/na_coaching_" target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-white transition flex items-center gap-2 font-bold text-sm">
                                 <Instagram size={20} /> @na_coaching_
@@ -87,7 +87,7 @@ export default function Footer() {
                     <div className="flex gap-4">
                         <Link href="/mentions-legales" className="hover:text-[#FF6B00]">Mentions Légales</Link>
                         <Link href="/politique-confidentialite" className="hover:text-[#FF6B00]">Confidentialité</Link>
-                        <Link href="/admin" className="hover:text-[#FF6B00]">Admin</Link>
+                        <Link href="/admin" rel="nofollow" className="hover:text-[#FF6B00]">Admin</Link>
                     </div>
                 </div>
             </div>
