@@ -14,6 +14,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import AuthorBio from '@/components/AuthorBio';
 import { autoLinkContent, extractFirstImageFromContent } from '@/lib/contentProcessor';
 import { SITE_URL, formatTitle, formatDescription, buildSocialMetadata, resolveOgImage } from '@/lib/seo';
+import { BLOG_SEO_OVERRIDES, EXTRA_AUTO_LINKS } from '@/data/gscSeoOverrides';
 
 import { redirect, notFound } from 'next/navigation';
 
@@ -51,8 +52,9 @@ export async function generateMetadata({ params }) {
         });
     }
 
-    const finalTitle = formatTitle(overrides.title || article.title);
-    const finalDesc = formatDescription(overrides.description || article.excerpt, `Article scientifique "${article.title}" par Nolwen Albanesi, coach sportif Master EOPS.`);
+    const gscOverride = BLOG_SEO_OVERRIDES[article.slug];
+    const finalTitle = formatTitle(gscOverride?.seo_title || overrides.title || article.title);
+    const finalDesc = formatDescription(gscOverride?.seo_desc || overrides.description || gscOverride?.excerpt || article.excerpt, `Article scientifique "${article.title}" par Nolwen Albanesi, coach sportif Master EOPS.`);
     const coverImage = article.image || extractFirstImageFromContent(article.content);
 
     return {
@@ -86,8 +88,33 @@ export default async function ArticlePage({ params }) {
         supabase.from('auto_links').select('*').eq('is_active', true)
     ]);
 
-    const article = articleRes.data;
+    const rawArticle = articleRes.data;
+    const gscOverride = rawArticle ? BLOG_SEO_OVERRIDES[rawArticle.slug] : null;
+    const article = rawArticle ? {
+        ...rawArticle,
+        excerpt: gscOverride?.excerpt || rawArticle.excerpt,
+        content: (() => {
+            let content = rawArticle.content || '';
+            if (gscOverride?.content && content.length < (gscOverride.minDbContentLengthToPreserve || 4500)) {
+                content = gscOverride.content;
+            } else if (gscOverride?.appendContent && !content.includes(gscOverride.appendCheckSlug || '')) {
+                content = `${content}${gscOverride.appendContent}`;
+            }
+            return content;
+        })(),
+        related_articles:
+            Array.isArray(rawArticle.related_articles) && rawArticle.related_articles.length > 0
+                ? rawArticle.related_articles
+                : (gscOverride?.related_articles || rawArticle.related_articles || []),
+        updated_at: gscOverride?.dateModified || rawArticle.updated_at,
+    } : null;
+
     let autoLinks = autoLinksRes.data || [];
+    for (const extraLink of EXTRA_AUTO_LINKS) {
+        if (!autoLinks.some(l => l.url === extraLink.url)) {
+            autoLinks.push(extraLink);
+        }
+    }
     const speedLinkIdx = autoLinks.findIndex(l => l.url === '/outils/convertisseur-vitesse');
     const extraSpeedKw = 'km/h en m/s, m/s en km/h, convertisseur m/s, mètres par seconde, distance 15/15, fractionné 15/15, 15/15';
     if (speedLinkIdx >= 0) {
@@ -138,7 +165,7 @@ export default async function ArticlePage({ params }) {
                 .from('articles')
                 .select('id, slug, title, category')
                 .neq('id', article.id)
-                .eq('category', article.category)
+                .ilike('category', article.category)
                 .eq('is_published', true)
                 .limit(2);
 
@@ -215,20 +242,39 @@ export default async function ArticlePage({ params }) {
         }
     };
 
+    const faqJsonLd = gscOverride?.faq && gscOverride.faq.length > 0 ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: gscOverride.faq.map(item => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
+            },
+        })),
+    } : null;
+
     return (
         <>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
+            {faqJsonLd && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+                />
+            )}
             <ReadingProgress />
             <section className="py-20 bg-white min-h-screen">
                 <div className="max-w-3xl mx-auto px-6">
                     <Breadcrumb items={[
                         { label: 'Accueil', href: '/' },
-                        { label: 'Le Labo', href: '/labo' },
-                        { label: article.category, href: `/labo?category=${encodeURIComponent(article.category)}` },
-                        { label: article.title, href: `/blog/${article.slug || article.id}` },
+                        { label: 'Le Labo', href: '/labo/' },
+                        { label: article.category, href: `/labo/?category=${encodeURIComponent(article.category)}` },
+                        { label: article.title, href: `/blog/${article.slug || article.id}/` },
                     ]} />
 
                     <div className="text-[#FF6B00] text-sm font-black uppercase tracking-widest mb-4 mt-6">{article.category}</div>
@@ -385,7 +431,7 @@ export default async function ArticlePage({ params }) {
                         <h2 className="text-2xl font-black uppercase mb-8 text-black text-center">{article.related_title || "Pour aller plus loin"}</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {relatedArticles.map((relatedArticle) => (
-                                <Link href={`/blog/${relatedArticle.slug || relatedArticle.id}`} key={relatedArticle.id} className="group block">
+                                <Link href={`/blog/${relatedArticle.slug || relatedArticle.id}/`} key={relatedArticle.id} className="group block">
                                     <div className="bg-zinc-50 rounded-lg p-6 border border-zinc-100 hover:border-[#FF6B00] hover:shadow-md transition-all h-full flex flex-col">
                                         <div className="text-[#FF6B00] text-xs font-black uppercase tracking-widest mb-2">{relatedArticle.category}</div>
                                         <h3 className="text-lg font-bold uppercase leading-snug mb-3 text-black group-hover:text-[#FF6B00] transition line-clamp-2">

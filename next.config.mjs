@@ -58,6 +58,26 @@ const nextConfig = {
         destination: '/images/tools/:name.webp',
         permanent: true,
       },
+      {
+        source: '/calculateur-calories',
+        destination: '/outils/besoins-caloriques/',
+        permanent: true,
+      },
+      {
+        source: '/calculateur-calories/',
+        destination: '/outils/besoins-caloriques/',
+        permanent: true,
+      },
+      {
+        source: '/boutique/2',
+        destination: '/boutique/',
+        permanent: true,
+      },
+      {
+        source: '/boutique/2/',
+        destination: '/boutique/',
+        permanent: true,
+      },
     ];
   },
 };

@@ -20,10 +20,9 @@ export function formatTitle(rawTitle, { maxLength = 65, appendBrand = true } = {
     return `${base}${suffix}`;
   }
 
-  // Fit base + suffix inside maxLength if base remains meaningful (>= 28 chars)
-  const available = maxLength - suffix.length;
-  if (available >= 28) {
-    return `${truncateAtWord(base, available)}${suffix}`;
+  // Keep well-calibrated SEO titles (<= maxLength) intact instead of truncating them to force the brand suffix
+  if (base.length <= maxLength) {
+    return base;
   }
 
   return truncateAtWord(base, maxLength);

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { TOOL_SEO_OVERRIDES, EXTRA_AUTO_LINKS } from "@/data/gscSeoOverrides";
 
 /**
  * Fetches tool article content from the 'articles' table based on the tool slug.
@@ -76,13 +77,14 @@ export async function getToolArticle(slug) {
 
     // Récupérer les auto-links dynamiques
     const autoLinks = await getAutoLinks();
+    const gscToolOverride = TOOL_SEO_OVERRIDES[slug];
 
     return {
         // PRIORITÉ : Titre Article (Admin) > Anciens SEO Manuels
         title: article?.title || seoOverrides.title || '',
-        // PRIORITÉ : Admin SEO spécifiques > Title (pour le fallback)
-        seo_title: adminSeoOverrides.title || '',
-        meta_desc: adminSeoOverrides.meta_desc || seoOverrides.meta_desc || '', 
+        // PRIORITÉ : GSC SEO Override > Admin SEO spécifiques > Title (pour le fallback)
+        seo_title: gscToolOverride?.seo_title || adminSeoOverrides.title || '',
+        meta_desc: gscToolOverride?.meta_desc || adminSeoOverrides.meta_desc || seoOverrides.meta_desc || '', 
         // PRIORITÉ : Intro Article (Admin/Backoffice) > Anciens SEO Manuels
         intro: article?.excerpt || seoOverrides.intro || '',
         content: article?.content || '',  // Le contenu vient TOUJOURS de l'article (admin)
@@ -167,6 +169,12 @@ export async function getAutoLinks() {
             keywords: `convertir son allure, calculer son allure, vitesse, allures, allure, 14 km/h, convertisseur de vitesse, ${extraSpeedKw}`,
             is_active: true
         });
+    }
+
+    for (const extraLink of EXTRA_AUTO_LINKS) {
+        if (!links.some(l => l.url === extraLink.url)) {
+            links.push(extraLink);
+        }
     }
 
     return links;
